@@ -1,5 +1,5 @@
 export type Record = {
-    id: string;
+    id: string;  // APIでは string、UIやDB側で Date に変換
     type: 'income' | 'expense';
     amount: number;
     category: string;

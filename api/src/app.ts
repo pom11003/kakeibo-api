@@ -1,3 +1,8 @@
+// 🏠 app.ts  → 入口・配線係
+// ・サーバーを起動する
+// ・JSON を受け取れるようにする
+// ・「このURLはこのrouterに任せる」と振り分ける
+
 import express from 'express';
 
 import userRouter from './router/user';
