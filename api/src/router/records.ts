@@ -9,6 +9,8 @@ import express, { Request, Response } from "express";
 import { Record } from "../types/record";
 import { records } from "../data/records";
 
+import logger from '../context/logger';
+
 
 const router = express.Router();
 
@@ -20,8 +22,11 @@ router.post('/', (req, res) => {
     // フロント（Next.js）から送られた JSONデータ (Request Body)
     const { type, amount, category, date, memo } = req.body;
 
-    // 必須項目を確認
+    // 必須項目を確認。必須項目エラー（warn）
     if (!type || !amount || !category || !date) {
+        logger.warn('Invalid request: missing required fields', {
+            body: req.body,
+        });
         return res.status(400).json({
             error: {
                 code: 'INVALID_REQUEST',
@@ -41,6 +46,13 @@ router.post('/', (req, res) => {
     };
     // とりあえず仮DBに入れる（画面更新で消える）
     records.push(newRecord);
+
+    // ② 記録の作成に成功（info）
+    logger.info('Record created', {
+        id: newRecord.id,
+        type: newRecord.type,
+        amount: newRecord.amount,
+    });
 
     return res.status(201).json({
         record: newRecord,
@@ -114,8 +126,12 @@ router.patch('/:id', (req, res) => {
     // records の中から対象を探す
     const record = records.find(r => r.id === id);
 
-    // 見つからなかった場合
+    // ① 対象が見つからなかった場合（warn）
     if (!record) {
+        logger.warn('Record not found for update', {
+            id,
+        });
+
         return res.status(404).json({
             error: {
                 code: 'NOT_FOUND',
@@ -124,12 +140,23 @@ router.patch('/:id', (req, res) => {
         });
     }
 
+    // 更新前の状態（debug）
+    const before = { ...record };
+
+
     // 来たものだけ上書きする
     if (type !== undefined) record.type = type;
     if (amount !== undefined) record.amount = amount;
     if (category !== undefined) record.category = category;
     if (date !== undefined) record.date = date;
     if (memo !== undefined) record.memo = memo;
+
+    // ② 更新成功（info）
+    logger.info('Record updated', {
+        id,
+        before,
+        after: record,
+    });
 
     // 更新完了
     return res.status(200).json({ record });
@@ -143,8 +170,12 @@ router.delete('/:id', (req, res) => {
     // 対象のインデックスを探す
     const index = records.findIndex(r => r.id === id);
 
-    // 見つからない場合 404
+    // ① 対象が見つからない場合（warn）
     if (index === -1) {
+        logger.warn('Record not found for delete', {
+            id,
+        });
+
         return res.status(404).json({
             error: {
                 code: 'NOT_FOUND',
@@ -153,10 +184,18 @@ router.delete('/:id', (req, res) => {
         });
     }
 
+    const deletedRecord = records[index];
+
     // 配列から削除
     records.splice(index, 1);
 
-    // 削除成功（何も返さない）
+    // ② 記録の削除に成功（info）
+    logger.info('Record deleted', {
+        id: deletedRecord.id,
+        type: deletedRecord.type,
+        amount: deletedRecord.amount,
+    });
+
     return res.status(204).send();
 });
 

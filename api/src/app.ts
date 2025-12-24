@@ -9,6 +9,7 @@ import userRouter from './router/user';
 import recordsRouter from './router/records';
 import summaryRouter from './router/summary';
 
+// ロガー
 import { requestLogger } from './middleware/requestLogger';
 
 const app = express();
