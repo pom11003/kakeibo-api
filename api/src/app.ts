@@ -4,21 +4,25 @@
 // ・「このURLはこのrouterに任せる」と振り分ける
 
 import express from 'express';
-
+import cors from "cors";
 import userRouter from './router/user';
 import recordsRouter from './router/records';
 import summaryRouter from './router/summary';
 
+import { requestLogger } from './middleware/requestLogger';
 
 const app = express();
 const port = 4000;
+
+app.use(cors());
 app.use(express.json());
 
+// アクセスログを取る
+app.use(requestLogger);
 
 app.use('/user', userRouter);
 app.use('/api/records', recordsRouter);
 app.use('/api/summary', summaryRouter);
-
 app.get('/', (req, res) => {
     res.send('mse 家計簿 API');
 });
