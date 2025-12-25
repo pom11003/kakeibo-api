@@ -3,35 +3,22 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
-    // 既存データを消したい場合（任意）
+    // 既存データを消したい場合
     await prisma.record.deleteMany();
 
-    // 初期データ投入
+    // 初期データ
     await prisma.record.createMany({
         data: [
             {
                 type: "expense",
-                category: "食費",
-                amount: 1200,
-                date: new Date("2025-12-01"),
-                memo: "ランチ",
-            },
-            {
-                type: "income",
-                category: "給料",
-                amount: 300000,
-                date: new Date("2025-12-01"),
-                memo: "12月分",
-            },
-            {
-                type: "expense",
-                category: "交通費",
-                amount: 800,
-                date: new Date("2025-12-02"),
-                memo: "電車",
+                category: "カフェ",
+                amount: 450,
+                date: new Date("2025-12-03"),
+                memo: "Prismaで入れたコーヒー",
             },
         ],
     });
+
 }
 
 main()

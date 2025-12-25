@@ -7,6 +7,7 @@
 // Prisma Client を生成する設定
 generator client {
   provider = "prisma-client-js"
+  binaryTargets = ["native", "linux-arm64-openssl-3.0.x"]
 }
 
 // どのデータベースに接続するか
