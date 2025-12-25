@@ -17,8 +17,6 @@ import { error } from "node:console";
 const router = express.Router();
 
 
-////// POST /api/records (フロントから受け取ったJSONを、安全に Record にして保存し、作ったよと返すAPI) //////
-
 
 ///// GET /api/records(一覧取得) /////
 ///// READ「全件をください」= findmany /////
@@ -108,8 +106,6 @@ router.post("/", async (req, res) => {
 });
 
 
-
-
 ///// PATCH /api/records/:id (指定した1件の記録を、必要な部分だけ更新するAPI) /////
 ///// UPDATE 「id123の行の amount を3000に変更してください」= update /////
 router.patch('/:id', async (req, res) => {
@@ -118,7 +114,7 @@ router.patch('/:id', async (req, res) => {
 
     try {
         const record = await prisma.record.update({
-            where: { id: Number(id) }; //どのレコードを更新するか を指定
+            where: { id: Number(id) }, //どのレコードを更新するか を指定
             data: {
                 type,
                 category,
@@ -133,48 +129,25 @@ router.patch('/:id', async (req, res) => {
         res.status(200).json({ record });
 
     } catch (err) {
-        logger.error("Failed to update record", { id, error: err });
+        logger.error("Failed to update record", { id, error: err });// { id: 123, error: "DB接続失敗" }
 
         res.status(500).json({ error: "Failed to update record" });
     }
+});
 
 
+///// DELETE /api/records/:id /////
+///// 「id123の行を削除してください」 = delete /////
+router.delete('/:id', async (req, res) => {
+    const { id } = req.params;
 
-    ///// DELETE /api/records/:id /////
-    ///// 「id123の行を削除してください」 = delete /////
-    router.delete('/:id', (req, res) => {
-        const { id } = req.params;
-
-        // 対象のインデックスを探す
-        const index = records.findIndex(r => r.id === id);
-
-        // ① 対象が見つからない場合（warn）
-        if (index === -1) {
-            logger.warn('Record not found for delete', {
-                id,
-            });
-
-            return res.status(404).json({
-                error: {
-                    code: 'NOT_FOUND',
-                    message: '指定された記録が見つかりません',
-                },
-            });
-        }
-
-        const deletedRecord = records[index];
-
-        // 配列から削除
-        records.splice(index, 1);
-
-        // ② 記録の削除に成功（info）
-        logger.info('Record deleted', {
-            id: deletedRecord.id,
-            type: deletedRecord.type,
-            amount: deletedRecord.amount,
-        });
-
-        return res.status(204).send();
-    });
-
-    export default router;
+    try {
+        await prisma.record.delete({ where: { id: Number(id) } });
+        logger.info("Record Deleted", { id });
+        res.status(204).send(); // 「削除成功したが返すデータはないよ」
+    } catch (err) {
+        logger.error("ailed to delete record", { id, error: err });
+        res.status(500).json({ error: "Failed to delete record" });
+    }
+});
+export default router;
