@@ -82,26 +82,33 @@ router.get("/", async (req, res) => {
 
 
 ///// GET /api/records/:id （IDを指定して、記録を1件だけ取得する）/////
-router.get('/:id', (req, res) => {
-    // URLの :id を取得
-    const { id } = req.params;
+router.get("/:id", async (req, res) => {
+    try {
+        const { id } = req.params; // URLからIDを取得
 
-    // records から一致する1件を探す
-    const record = records.find(r => r.id === id);
-
-    // 見つからなければ 404
-    if (!record) {
-        return res.status(404).json({
-            error: {
-                code: 'NOT_FOUND',
-                message: '指定された記録が見つかりません',
-            },
+        // Prisma でDBから1件取得
+        // findUnique()は「条件に合う1件だけ取得」 のメソッド
+        const record = await prisma.record.findUnique({
+            where: { id: Number(id) }, // 「id列がこの値のレコード」を探してね reqは文字列・DBは整数型
         });
-    }
 
-    // 見つかったらそのまま返す
-    return res.status(200).json({ record });
+        if (!record) {
+            // 見つからなければ 404
+            return res.status(404).json({
+                error: "指定された記録が見つかりません",
+            });
+        }
+
+        // 見つかれば返却
+        res.status(200).json({ record });
+
+        // DBやサーバーでエラーが起きた場合 500 を返す
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Failed to fetch record" });
+    }
 });
+
 
 
 
