@@ -6,12 +6,13 @@
 
 // import { Express } from "express";
 import express, { Request, Response } from "express";
+import { prisma } from "../prisma";
 import { Record } from "../types/record";
 import { records } from "../data/records";
 
 import logger from '../context/logger';
 
-
+// Express のルーターを作成
 const router = express.Router();
 
 
@@ -61,35 +62,24 @@ router.post('/', (req, res) => {
 
 
 ///// GET /api/records(一覧取得) /////
-router.get('/', (req, res) => {
+router.get("/", async (req, res) => {
     // Queryパラメータを取得
-    const { date, category, type, memo } = req.query;
+    try {
 
-    // 文字列型に変換（req.queryはstring | undefined）
-    const qDate = date as string | undefined;
-    const qCategory = category as string | undefined;
-    const qType = type as string | undefined;
-    const qMemo = memo as string | undefined;
+        // Prismaのwhereに直接渡す
+        // await をつけることで 「DBから結果が返ってくるまで次の行に進まない」
+        const records = await prisma.record.findMany();
 
-    // フィルタリング（undefinedの場合もあるから、if）
-    let filtered = records;
+        res.status(200).json({ records });
 
-    if (qDate) {
-        filtered = filtered.filter(r => r.date === qDate);
+        // 500 サーバー側の予期せぬエラー
+    } catch (err) {
+        logger.error("Failed to fetch records", { error: err });
+        res.status(500).json({ error: "Failed to fetch records" });
     }
-    if (qCategory) {
-        filtered = filtered.filter(r => r.category === qCategory);
-    }
-    if (qType) {
-        filtered = filtered.filter(r => r.type === qType);
-    }
-    if (qMemo) {
-        filtered = filtered.filter(r => r.memo?.includes(qMemo));
-    }
-
-    // 結果の返却
-    res.status(200).json({ records: filtered });
 });
+
+
 
 ///// GET /api/records/:id （IDを指定して、記録を1件だけ取得する）/////
 router.get('/:id', (req, res) => {

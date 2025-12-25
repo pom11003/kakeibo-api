@@ -73,7 +73,7 @@ Response 200: { records: Record[] }
 
 ```
 #### Error Response
-- 400 Bad Request : クエリパラメータが不正
+- 500 Internal Server Error : サーバー側の予期せぬエラー
 
 ---
 
