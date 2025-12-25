@@ -5,18 +5,12 @@
 // DELETE /api/records/:id
 
 // import { Express } from "express";
-import express, { Request, Response } from "express";
+import express from "express";
 import { prisma } from "../prisma";
-import { Record } from "../types/record";
-import { records } from "../data/records";
-
 import logger from '../context/logger';
-import { error } from "node:console";
 
 // Express のルーターを作成
 const router = express.Router();
-
-
 
 ///// GET /api/records(一覧取得) /////
 ///// READ「全件をください」= findmany /////
@@ -25,7 +19,7 @@ router.get("/", async (req, res) => {
     try {
 
         // Prismaのwhereに直接渡す
-        // await をつけることで 「DBから結果が返ってくるまで次の行に進まない」
+        // await をつけることで 「DBから結果が返ってくるまで次の行に進まないでね」
         const records = await prisma.record.findMany();
 
         res.status(200).json({ records });
