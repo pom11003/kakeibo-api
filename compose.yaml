@@ -5,6 +5,26 @@ services:
     build: ./api
     tty: true
     ports:
-      - 4000:4000
+      - "4000:4000"
     volumes:
       - ./api:/usr/src/app
+    environment:
+      DATABASE_URL: "postgresql://admin:password@db:5432/kakeibo?schema=public"
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15
+    container_name: kakeibo-db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: kakeibo
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
