@@ -11,6 +11,7 @@ import { Record } from "../types/record";
 import { records } from "../data/records";
 
 import logger from '../context/logger';
+import { error } from "node:console";
 
 // Express のルーターを作成
 const router = express.Router();
@@ -111,88 +112,69 @@ router.post("/", async (req, res) => {
 
 ///// PATCH /api/records/:id (指定した1件の記録を、必要な部分だけ更新するAPI) /////
 ///// UPDATE 「id123の行の amount を3000に変更してください」= update /////
-router.patch('/:id', (req, res) => {
-    // URLの :id を取得
+router.patch('/:id', async (req, res) => {
     const { id } = req.params;
-
-    // 更新したい内容（Body）
     const { type, amount, category, date, memo } = req.body;
 
-    // records の中から対象を探す
-    const record = records.find(r => r.id === id);
-
-    // ① 対象が見つからなかった場合（warn）
-    if (!record) {
-        logger.warn('Record not found for update', {
-            id,
-        });
-
-        return res.status(404).json({
-            error: {
-                code: 'NOT_FOUND',
-                message: '指定された記録が見つかりません',
+    try {
+        const record = await prisma.record.update({
+            where: { id: Number(id) }; //どのレコードを更新するか を指定
+            data: {
+                type,
+                category,
+                amount: amount !== undefined ? Number(amount) : undefined,
+                date: date ? new Date(date) : undefined, // 値が入っている場合のみ更新nullなど除外
+                memo,
             },
         });
+
+        logger.info("Record updated", { id });
+
+        res.status(200).json({ record });
+
+    } catch (err) {
+        logger.error("Failed to update record", { id, error: err });
+
+        res.status(500).json({ error: "Failed to update record" });
     }
 
-    // 更新前の状態（debug）
-    const before = { ...record };
 
 
-    // 来たものだけ上書きする
-    if (type !== undefined) record.type = type;
-    if (amount !== undefined) record.amount = amount;
-    if (category !== undefined) record.category = category;
-    if (date !== undefined) record.date = date;
-    if (memo !== undefined) record.memo = memo;
+    ///// DELETE /api/records/:id /////
+    ///// 「id123の行を削除してください」 = delete /////
+    router.delete('/:id', (req, res) => {
+        const { id } = req.params;
 
-    // ② 更新成功（info）
-    logger.info('Record updated', {
-        id,
-        before,
-        after: record,
-    });
+        // 対象のインデックスを探す
+        const index = records.findIndex(r => r.id === id);
 
-    // 更新完了
-    return res.status(200).json({ record });
-});
+        // ① 対象が見つからない場合（warn）
+        if (index === -1) {
+            logger.warn('Record not found for delete', {
+                id,
+            });
 
+            return res.status(404).json({
+                error: {
+                    code: 'NOT_FOUND',
+                    message: '指定された記録が見つかりません',
+                },
+            });
+        }
 
-///// DELETE /api/records/:id /////
-///// 「id123の行を削除してください」 = delete /////
-router.delete('/:id', (req, res) => {
-    const { id } = req.params;
+        const deletedRecord = records[index];
 
-    // 対象のインデックスを探す
-    const index = records.findIndex(r => r.id === id);
+        // 配列から削除
+        records.splice(index, 1);
 
-    // ① 対象が見つからない場合（warn）
-    if (index === -1) {
-        logger.warn('Record not found for delete', {
-            id,
+        // ② 記録の削除に成功（info）
+        logger.info('Record deleted', {
+            id: deletedRecord.id,
+            type: deletedRecord.type,
+            amount: deletedRecord.amount,
         });
 
-        return res.status(404).json({
-            error: {
-                code: 'NOT_FOUND',
-                message: '指定された記録が見つかりません',
-            },
-        });
-    }
-
-    const deletedRecord = records[index];
-
-    // 配列から削除
-    records.splice(index, 1);
-
-    // ② 記録の削除に成功（info）
-    logger.info('Record deleted', {
-        id: deletedRecord.id,
-        type: deletedRecord.type,
-        amount: deletedRecord.amount,
+        return res.status(204).send();
     });
 
-    return res.status(204).send();
-});
-
-export default router;
+    export default router;
