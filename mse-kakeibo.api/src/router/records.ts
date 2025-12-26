@@ -21,8 +21,8 @@ router.get("/", async (req, res) => {
         let where = {};
         if (dateQuery) {
             // 日付指定がある場合
-            const start = new Date(dateQuery);
-            const end = new Date(start);
+            const start = new Date(dateQuery + "T00:00:00Z"); // UTCで開始
+            const end = new Date(dateQuery + "T23:59:59Z");   // UTCで終了
             end.setDate(end.getDate() + 1); // 翌日にして範囲指定
 
             where = {

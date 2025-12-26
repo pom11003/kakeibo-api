@@ -14,8 +14,8 @@ router.get("/", async (req, res) => {
         }
 
         // 対象月の開始日と翌月の開始日
-        const startDate = new Date(year, month - 1, 1);
-        const endDate = new Date(year, month, 1);
+        const startDate = new Date(Date.UTC(year, month - 1, 1)); // 月初 0時 UTC
+        const endDate = new Date(Date.UTC(year, month, 1));       // 翌月初 0時 UTC
 
         const records = await prisma.record.findMany({
             where: {
