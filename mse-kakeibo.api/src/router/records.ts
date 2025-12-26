@@ -82,7 +82,7 @@ router.get("/:id", async (req, res) => {
 router.post("/", async (req, res) => {
 
 
-    logger.info("POST /records body", { body: req.body });
+    logger.info("POST /records body", { body: req.body });// 確認用logger
 
 
     // クライアントから送られた JSON データを分解して、各データを取得
@@ -94,7 +94,7 @@ router.post("/", async (req, res) => {
         // 400 Bad Request をクライアントに返す
         return res.status(400).json({ error: "必須項目が不足しています" });
     }
-    // DB操作の処理は 失敗する可能性があるため、サーバーのクラッシュを防ぐ
+    // DB操作の処理は失敗する可能性がある。サーバーのクラッシュを防ぐためにtry
     try {
         // Prisma で 新しいレコードを作成
         const record = await prisma.record.create({
