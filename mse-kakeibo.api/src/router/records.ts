@@ -12,24 +12,39 @@ import logger from '../context/logger';
 // Express のルーターを作成
 const router = express.Router();
 
-///// GET /api/records(一覧取得) /////
+///// GET /api/records(一覧取得 or 日付指定取得) /////
 ///// READ「全件をください」= findmany /////
 router.get("/", async (req, res) => {
-    // Queryパラメータを取得
     try {
+        const dateQuery = req.query.date as string | undefined;
 
-        // Prismaのwhereに直接渡す
-        // await をつけることで 「DBから結果が返ってくるまで次の行に進まないでね」
-        const records = await prisma.record.findMany();
+        let where = {};
+        if (dateQuery) {
+            // 日付指定がある場合
+            const start = new Date(dateQuery);
+            const end = new Date(start);
+            end.setDate(end.getDate() + 1); // 翌日にして範囲指定
 
-        res.status(200).json({ records });
+            where = {
+                date: {
+                    gte: start,
+                    lt: end,
+                },
+            };
+        }
 
-        // 500 サーバー側の予期せぬエラー
-    } catch (err) {
-        logger.error("Failed to fetch records", { error: err });
-        res.status(500).json({ error: "Failed to fetch records" });
+        const records = await prisma.record.findMany({
+            where,
+            orderBy: { date: "desc" },
+        });
+
+        res.json(records);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "サーバーエラー" });
     }
 });
+
 
 
 
