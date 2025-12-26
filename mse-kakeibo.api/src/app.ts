@@ -16,7 +16,8 @@ const app = express();
 const port = 4000;
 
 app.use(cors({
-    origin: "http://localhost:3000",
+    origin: ["http://localhost:3000", "http://0.0.0.0:3000"], // 必要に応じて追加
+    credentials: true, // Cookie使う場合
 }));
 app.use(express.json());
 

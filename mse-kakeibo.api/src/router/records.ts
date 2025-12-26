@@ -38,7 +38,7 @@ router.get("/", async (req, res) => {
             orderBy: { date: "desc" },
         });
 
-        res.json(records);
+        res.json({ records });
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: "サーバーエラー" });
@@ -80,11 +80,16 @@ router.get("/:id", async (req, res) => {
 ///// POST /api/records 作成 /////
 ///// CREATE「新しいレコードのデータ」 = create(新しい行を作り返事を返す) /////
 router.post("/", async (req, res) => {
+
+
+    logger.info("POST /records body", { body: req.body });
+
+
     // クライアントから送られた JSON データを分解して、各データを取得
     const { type, category, amount, date, memo } = req.body;
 
     //   必須項目が揃っているかチェック
-    if (!type || !category || !amount || !date) {
+    if (!type || !category || amount === undefined || !date) {
         logger.warn("Invalid request: missing required fields", { body: req.body });
         // 400 Bad Request をクライアントに返す
         return res.status(400).json({ error: "必須項目が不足しています" });
