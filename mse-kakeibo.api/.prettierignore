@@ -1,0 +1,28 @@
+# 依存関係
+node_modules
+
+# ビルド成果物
+dist
+build
+
+# カバレッジ
+coverage
+
+# ログ
+logs
+*.log
+
+# 環境変数
+.env
+.env.*
+
+# OS / エディタ系
+.DS_Store
+.vscode
+
+# 一時ファイル
+tmp
+temp
+
+# DB / ORM 系（使っているものだけ）
+prisma/migrations
