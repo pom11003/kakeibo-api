@@ -12,7 +12,7 @@ import summaryRouter from "./router/summary";
 // ロガー
 import { requestLogger } from "./middleware/requestLogger";
 
-const app = express();
+export const app = express();
 const port = 4000;
 
 app.use(
@@ -31,8 +31,4 @@ app.use("/api/records", recordsRouter);
 app.use("/api/summary", summaryRouter);
 app.get("/", (req, res) => {
   res.send("mse 家計簿 API");
-});
-
-app.listen(port, () => {
-  console.log(`Server running on http://localhost:${port}`);
 });
