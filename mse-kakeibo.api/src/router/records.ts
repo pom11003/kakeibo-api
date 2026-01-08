@@ -28,7 +28,6 @@ router.get("/", async (req, res) => {
     if (dateQuery) {
       // 日付指定がある場合
       const start = new Date(dateQuery + "T00:00:00Z");
-
       const end = new Date(start);
       end.setDate(end.getDate() + 1);
 
@@ -51,7 +50,7 @@ router.get("/", async (req, res) => {
     res.json({ records });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "サーバーエラー" });
+    res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -72,7 +71,7 @@ router.get("/:id", async (req, res) => {
     if (!record) {
       // 見つからなければ 404
       return res.status(404).json({
-        error: "指定された記録が見つかりません",
+        error: "Record not found",
       });
     }
 
@@ -87,7 +86,7 @@ router.get("/:id", async (req, res) => {
 });
 
 //-------------------------//
-//  POST /api/records 作成  //
+//  POST /api/records 作成
 //-------------------------//
 //------- CREATE「新しいレコードのデータ」 = create(新しい行を作り返事を返す) -------//
 router.post("/", async (req, res) => {
@@ -100,7 +99,7 @@ router.post("/", async (req, res) => {
   if (!type || !category || amount === undefined || !date) {
     logger.warn("Invalid request: missing required fields", { body: req.body });
     // 400 Bad Request をクライアントに返す
-    return res.status(400).json({ error: "必須項目が不足しています" });
+    return res.status(400).json({ error: "Missing required fields" });
   }
   // DB操作の処理は失敗する可能性がある。サーバーのクラッシュを防ぐためにtry
   try {
