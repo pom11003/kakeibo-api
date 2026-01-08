@@ -16,8 +16,11 @@ vi.mock("../prisma", () => ({
 
 import { prisma } from "../prisma";
 
-//-------- POST /api/records に関するテスト --------//
-/// 正常系 ///
+//--------------------------------//
+//  POST /api/records に関するテスト //
+//--------------------------------//
+
+//---------- 正常系 -----------///
 describe("POST /api/records", () => {
   // 前のテストの記憶を全部消してから始める＝beforeEach
   beforeEach(() => {
@@ -50,7 +53,7 @@ describe("POST /api/records", () => {
     expect(res.body.record.amount).toBe(1000);
   });
 
-  /// 異常系1 … 必須項目の不足 ///
+  //------ 異常系1 … 必須項目の不足 ------//
   it("必須項目が不足している場合は 400 を返します", async () => {
     // Prisma は呼ばれてほしくないので、戻り値は設定しない
 
@@ -65,7 +68,7 @@ describe("POST /api/records", () => {
     expect(prisma.record.create).not.toHaveBeenCalled();
   });
 
-  /// 異常系2 … create が失敗（例外） → 500 catch に入るとき ///
+  //----- 異常系2 … create が失敗（例外） → 500 catch に入るとき ------//
   it("prismaが失敗した場合は 500 を返します", async () => {
     // 「DBにつながらなかった」ことにする
     (prisma.record.create as any).mockRejectedValue(

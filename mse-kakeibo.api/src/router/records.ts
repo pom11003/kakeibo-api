@@ -12,19 +12,28 @@ import logger from "../context/logger";
 // Express のルーターを作成
 const router = express.Router();
 
-///// GET /api/records(一覧取得 or 日付指定取得) /////
-///// READ「全件をください」= findmany /////
+//-----------------------------------------//
+//  GET /api/records(一覧取得 or 日付指定取得) //
+//-----------------------------------------//
+//----- READ「全件をください」= findmany -----//
+// router.get …GETで来たら、この中で仕事をするよ
 router.get("/", async (req, res) => {
   try {
+    // 日付が指定されているかどうかを調べる
     const dateQuery = req.query.date as string | undefined;
 
+    // where 「どんな条件で探すか」
     let where = {};
+    // もし日付が書いてあったら
     if (dateQuery) {
       // 日付指定がある場合
-      const start = new Date(dateQuery + "T00:00:00Z"); // UTCで開始
-      const end = new Date(dateQuery + "T23:59:59Z"); // UTCで終了
-      end.setDate(end.getDate() + 1); // 翌日にして範囲指定
+      const start = new Date(dateQuery + "T00:00:00Z");
 
+      const end = new Date(start);
+      end.setDate(end.getDate() + 1);
+
+      // 「日付の条件」gte → これ以上（start から）lt → これより前（end より前）
+      // →「この日の記録だけ取ってきてね」
       where = {
         date: {
           gte: start,
@@ -33,6 +42,7 @@ router.get("/", async (req, res) => {
       };
     }
 
+    // where → さっき作った条件  orderBy → 日付が新しい順に並べる
     const records = await prisma.record.findMany({
       where,
       orderBy: { date: "desc" },
@@ -45,8 +55,10 @@ router.get("/", async (req, res) => {
   }
 });
 
-///// GET /api/records/:id （IDを指定して、記録を1件だけ取得する）/////
-///// READ 1件「idが123の行をください」 = findUnique /////
+//-------------------------------------------------------//
+//  GET /api/records/:id （IDを指定して、記録を1件だけ取得する） //
+//-------------------------------------------------------//
+//----- READ 1件「idが123の行をください」 = findUnique -------//
 router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params; // URLからIDを取得
@@ -74,8 +86,10 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-///// POST /api/records 作成 /////
-///// CREATE「新しいレコードのデータ」 = create(新しい行を作り返事を返す) /////
+//-------------------------//
+//  POST /api/records 作成  //
+//-------------------------//
+//------- CREATE「新しいレコードのデータ」 = create(新しい行を作り返事を返す) -------//
 router.post("/", async (req, res) => {
   logger.info("POST /records body", { body: req.body }); // 確認用logger
 
@@ -113,8 +127,10 @@ router.post("/", async (req, res) => {
   }
 });
 
-///// PATCH /api/records/:id (指定した1件の記録を、必要な部分だけ更新するAPI) /////
-///// UPDATE 「id123の行の amount を3000に変更してください」= update /////
+//----------------------------------------------------------------//
+// PATCH /api/records/:id (指定した1件の記録を、必要な部分だけ更新するAPI) //
+//----------------------------------------------------------------//
+//----- UPDATE 「id123の行の amount を3000に変更してください」= update -----//
 router.patch("/:id", async (req, res) => {
   const { id } = req.params;
   const { type, amount, category, date, memo } = req.body;
@@ -141,8 +157,10 @@ router.patch("/:id", async (req, res) => {
   }
 });
 
-///// DELETE /api/records/:id /////
-///// 「id123の行を削除してください」 = delete /////
+//--------------------------//
+//  DELETE /api/records/:id //
+//--------------------------//
+//------ 「id123の行を削除してください」 = delete ------//
 router.delete("/:id", async (req, res) => {
   const { id } = req.params;
 
