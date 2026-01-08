@@ -90,9 +90,7 @@ router.get("/:id", async (req, res) => {
 //-------------------------//
 //------- CREATE「新しいレコードのデータ」 = create(新しい行を作り返事を返す) -------//
 router.post("/", async (req, res) => {
-  logger.info("POST /records body", { body: req.body }); // 確認用logger
-
-  // クライアントから送られた JSON データを分解して、各データを取得
+  // JSON データを分解して、各データを取得
   const { type, category, amount, date, memo } = req.body;
 
   //   必須項目が揃っているかチェック
@@ -135,6 +133,19 @@ router.patch("/:id", async (req, res) => {
   const { type, amount, category, date, memo } = req.body;
 
   try {
+    // レコードidの存在を確認
+    const existingRecord = await prisma.record.findUnique({
+      where: { id: Number(id) },
+    });
+
+    // 存在しなければ404
+    if (!existingRecord) {
+      return res.status(404).json({
+        error: "Record not found",
+      });
+    }
+
+    // 存在していれば更新
     const record = await prisma.record.update({
       where: { id: Number(id) }, //どのレコードを更新するか を指定
       data: {
@@ -164,11 +175,26 @@ router.delete("/:id", async (req, res) => {
   const { id } = req.params;
 
   try {
+    // レコードidの存在を確認
+    const existingRecord = await prisma.record.findUnique({
+      where: { id: Number(id) },
+    });
+
+    // 存在しなければ404
+    if (!existingRecord) {
+      return res.status(404).json({
+        error: "Record not found",
+      });
+    }
+
+    // 存在していれば削除
     await prisma.record.delete({ where: { id: Number(id) } });
+
     logger.info("Record Deleted", { id });
+
     res.status(204).send(); // 「削除成功したが返すデータはないよ」
   } catch (err) {
-    logger.error("ailed to delete record", { id, error: err });
+    logger.error("Failed to delete record", { id, error: err });
     res.status(500).json({ error: "Failed to delete record" });
   }
 });
