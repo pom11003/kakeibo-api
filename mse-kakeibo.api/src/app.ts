@@ -13,7 +13,7 @@ import summaryRouter from "./router/summary";
 import { requestLogger } from "./middleware/requestLogger";
 
 export const app = express();
-const port = 4000;
+// const port = 4000;
 
 app.use(
   cors({
