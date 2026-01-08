@@ -8,7 +8,7 @@ export default defineConfig([
   // JS
   js.configs.recommended,
 
-  // TypeScript（型情報なし・安定）
+  // TypeScript
   ...tseslint.configs.recommended,
 
   {
